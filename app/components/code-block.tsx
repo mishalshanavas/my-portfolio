@@ -17,8 +17,30 @@ export function CopyButton() {
     );
     const raw = wrapper?.querySelector("pre")?.textContent ?? "";
     try {
-      if (!navigator.clipboard) throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText(raw);
+      let copiedViaApi = false;
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(raw);
+          copiedViaApi = true;
+        } catch {
+          // Firefox may expose the API but reject without permission,
+          // and Safari rejects outside a user gesture; fall through.
+        }
+      }
+      if (!copiedViaApi) {
+        // Safari < 13.1, older Firefox, and non-secure contexts have no
+        // async Clipboard API; use the legacy selection-based copy.
+        const textarea = document.createElement("textarea");
+        textarea.value = raw;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand("copy");
+        textarea.remove();
+        if (!ok) throw new Error("Copy failed");
+      }
       setCopied(true);
       if (resetTimer.current) clearTimeout(resetTimer.current);
       resetTimer.current = setTimeout(() => setCopied(false), 2000);
@@ -32,7 +54,7 @@ export function CopyButton() {
       onClick={handleCopy}
       aria-label="Copy code to clipboard"
       title={copied ? "Copied" : "Copy code"}
-      className="inline-flex h-7 items-center gap-1.5 rounded-sm border border-transparent px-2 text-[11px] font-medium text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-gray-400 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100 dark:focus-visible:ring-gray-600"
+      className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-transparent px-2.5 text-[11px] font-medium text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-gray-400 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100 dark:focus-visible:ring-gray-600"
     >
       {copied ? (
         <><FiCheck size={13} className="text-emerald-600 dark:text-emerald-400" /><span>Copied</span></>

@@ -66,7 +66,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           {project.homeDescription ?? project.description}
         </p>
         {project.tech.length > 0 && (
-          <p className="mt-1.5 truncate text-[11px] text-gray-400 dark:text-gray-500">
+          <p className="mt-1.5 text-xs leading-relaxed text-gray-400 dark:text-gray-500">
             {project.tech.slice(0, 4).join(" · ")}
           </p>
         )}

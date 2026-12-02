@@ -9,7 +9,7 @@ export default function HorizontalScroll({ children }: { children: React.ReactNo
       >
         {children}
       </div>
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-white dark:from-black to-transparent" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-[linear-gradient(to_left,#ffffff,transparent)] dark:bg-[linear-gradient(to_left,#000000,transparent)]" aria-hidden="true" />
     </div>
   );
 }

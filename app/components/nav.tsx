@@ -19,6 +19,10 @@ export function Navbar() {
 
   useEffect(() => {
     if (!isMenuOpen) return;
+    // Lock page scroll while the menu is open so the backdrop and panel
+    // cannot scroll away from each other.
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     menuRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -28,7 +32,8 @@ export function Navbar() {
       } else if (event.key === "Tab") {
         const focusable = [menuButtonRef.current, ...Array.from(menuRef.current?.querySelectorAll<HTMLAnchorElement>("a") ?? [])].filter((element) => element !== null);
         const first = focusable[0];
-        const last = focusable.at(-1);
+        // Array.prototype.at needs Safari 15.4+; index instead.
+        const last = focusable[focusable.length - 1];
         if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
           last?.focus();
@@ -43,6 +48,7 @@ export function Navbar() {
     window.addEventListener("keydown", onKeyDown);
     desktop.addEventListener("change", onResize);
     return () => {
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
       desktop.removeEventListener("change", onResize);
     };
@@ -94,7 +100,7 @@ export function Navbar() {
           <button
             ref={menuButtonRef}
             onClick={() => setIsMenuOpen((open) => !open)}
-            className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-150"
+            className="inline-flex h-11 w-11 items-center justify-center p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-150"
             aria-label="Toggle mobile menu"
             aria-expanded={isMenuOpen}
             aria-controls="mobile-navigation"
@@ -129,7 +135,7 @@ export function Navbar() {
       {isMenuOpen && (
         <>
           <div 
-            className="fixed inset-0 bg-black/20 dark:bg-white/10 z-40 md:hidden"
+            className="fixed inset-0 bg-[rgba(0,0,0,0.2)] dark:bg-[rgba(255,255,255,0.1)] z-40 md:hidden"
             onClick={closeMenu}
             aria-hidden="true"
           />
@@ -142,7 +148,7 @@ export function Navbar() {
                   href={path}
                   onClick={closeMenu}
                   className={`
-                    block px-3 py-2 rounded-md text-sm font-normal transition-colors duration-150
+                    block px-3 py-3 rounded-md text-sm font-normal transition-colors duration-150
                     ${
                       isActive
                         ? "text-[color:var(--accent)] bg-gray-50 dark:bg-gray-900"

@@ -40,6 +40,10 @@ function formatTooltip(date: Date, count: number): string {
 export default function ContributionChart({ data }: ContributionChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [maxWeeks, setMaxWeeks] = useState<number>(0);
+  // On narrow screens only ~17 of 52 weeks would fit. There, show the full
+  // year in a horizontally scrollable region (day labels stay pinned) rather
+  // than silently trimming most of it.
+  const [scrollable, setScrollable] = useState(false);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -49,9 +53,13 @@ export default function ContributionChart({ data }: ContributionChartProps) {
       const available = width - DAY_LABEL_WIDTH;
       return Math.max(1, Math.floor((available + GAP) / (CELL + GAP)));
     };
-    setMaxWeeks(calc(el.clientWidth));
+    const update = (width: number) => {
+      setMaxWeeks(calc(width));
+      setScrollable(width < 560);
+    };
+    update(el.clientWidth);
     const ro = new ResizeObserver((entries) => {
-      setMaxWeeks(calc(entries[0].contentRect.width));
+      update(entries[0].contentRect.width);
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -95,14 +103,16 @@ export default function ContributionChart({ data }: ContributionChartProps) {
     return null;
   });
 
-  // Trim to only as many weeks as fit — drop oldest from start
-  const visibleWeeks = weeks.slice(-maxWeeks);
-  const visibleMonthLabels = monthLabels.slice(-maxWeeks);
+  // Trim to only as many weeks as fit — drop oldest from start. In the
+  // scrollable (small-screen) layout, every week is rendered instead.
+  const visibleWeeks = scrollable ? weeks : weeks.slice(-maxWeeks);
+  const visibleMonthLabels = scrollable ? monthLabels : monthLabels.slice(-maxWeeks);
 
   const visibleDays = visibleWeeks.flatMap((week) => week.filter((day) => day !== null));
   const totalContributions = visibleDays.reduce((sum, d) => sum + d.count, 0);
   const firstVisibleDate = visibleDays[0]?.date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  const lastVisibleDate = visibleDays.at(-1)?.date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  // Array.prototype.at needs Safari 15.4+; index instead.
+  const lastVisibleDate = visibleDays[visibleDays.length - 1]?.date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
   return (
     <div className="w-full" ref={containerRef} role="group" aria-label={`${totalContributions} GitHub contributions shown from ${firstVisibleDate ?? "the past year"} to ${lastVisibleDate ?? "today"}`}>
@@ -133,15 +143,25 @@ export default function ContributionChart({ data }: ContributionChartProps) {
             </div>
           </div>
         </div>
-      ) : <div>
+      ) : <div className="relative">
         {/* CELL=13px, GAP=3px → col-slot=16px; day-label-col=22px + gap(4) = paddingLeft 26 */}
-        <div style={{ paddingBottom: 2 }}>
+        <div
+          className={scrollable ? "overflow-x-auto pb-1" : undefined}
+          {...(scrollable
+            ? {
+                role: "region",
+                "aria-label": "Contribution calendar for the past year. Scroll horizontally to view all weeks.",
+                tabIndex: 0,
+              }
+            : {})}
+          style={{ paddingBottom: 2 }}
+        >
           {/* Month labels */}
-          <div className="flex mb-1" style={{ paddingLeft: 26 }}>
+          <div className="flex mb-1" style={{ paddingLeft: scrollable ? 30 : 26 }}>
             {visibleWeeks.map((_, wi) => (
               <div
                 key={wi}
-                className="text-[10px] text-gray-500 dark:text-gray-400"
+                className="text-[11px] text-gray-500 dark:text-gray-400"
                 style={{ width: 13, marginRight: 3, flexShrink: 0 }}
               >
                 {visibleMonthLabels[wi] ?? ""}
@@ -151,15 +171,22 @@ export default function ContributionChart({ data }: ContributionChartProps) {
 
           {/* Grid: day labels + week columns */}
           <div className="flex">
-            {/* Day-of-week labels: single chars M/W/F */}
+            {/* Day-of-week labels: single chars M/W/F; pinned while scrolling */}
             <div
-              className="flex flex-col"
-              style={{ width: 22, marginRight: 4, gap: 3, flexShrink: 0 }}
+              className={`flex flex-col ${scrollable ? "sticky left-0 z-10" : ""}`}
+              style={{
+                width: 22,
+                marginRight: scrollable ? 0 : 4,
+                paddingRight: scrollable ? 8 : 0,
+                gap: 3,
+                flexShrink: 0,
+                backgroundColor: scrollable ? "var(--background)" : undefined,
+              }}
             >
               {["", "M", "", "W", "", "F", ""].map((label, i) => (
                 <div
                   key={i}
-                  className="text-[10px] text-gray-500 dark:text-gray-400 flex items-center justify-end"
+                  className="text-[11px] text-gray-500 dark:text-gray-400 flex items-center justify-end"
                   style={{ height: 13 }}
                 >
                   {label}
@@ -170,7 +197,7 @@ export default function ContributionChart({ data }: ContributionChartProps) {
             {/* Week columns */}
             <div className="flex" style={{ gap: 3 }}>
               {visibleWeeks.map((week, wi) => (
-                <div key={wi} className="flex flex-col" style={{ gap: 3 }}>
+                <div key={wi} className="flex flex-col" style={{ gap: 3, flexShrink: 0 }}>
                   {week.map((day, di) => day ? (
                     <span
                       key={di}
@@ -194,6 +221,9 @@ export default function ContributionChart({ data }: ContributionChartProps) {
           </div>
 
         </div>
+        {scrollable ? (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-[linear-gradient(to_left,var(--background),transparent)]" />
+        ) : null}
       </div>}
 
       {/* Footer outside scroll — never clips */}

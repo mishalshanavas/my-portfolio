@@ -1,6 +1,14 @@
 {
   "private": true,
   "license": "MIT",
+  "browserslist": [
+    "Chrome >= 111",
+    "Edge >= 111",
+    "Firefox >= 128",
+    "Safari >= 16.4",
+    "iOS >= 16.4",
+    "not dead"
+  ],
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--no-experimental-webstorage next dev",
     "typecheck": "tsc --noEmit",

@@ -36,11 +36,11 @@ export function Mermaid({ code, title }: MermaidProps) {
     const svg = renderMermaidSVG(code, {
       bg: "var(--background)",
       fg: "var(--foreground)",
-      line: "color-mix(in srgb, var(--foreground) 45%, var(--background))",
+      line: "rgba(var(--foreground-rgb), 0.45)",
       accent: "var(--accent)",
-      muted: "color-mix(in srgb, var(--foreground) 60%, var(--background))",
-      surface: "color-mix(in srgb, var(--accent) 7%, var(--background))",
-      border: "color-mix(in srgb, var(--accent) 35%, var(--background))",
+      muted: "rgba(var(--foreground-rgb), 0.6)",
+      surface: "rgba(var(--accent-rgb), 0.07)",
+      border: "rgba(var(--accent-rgb), 0.35)",
       font: "var(--font-geist-sans), system-ui, sans-serif",
       nodeSpacing: 16,
       padding: 12,
@@ -73,11 +73,15 @@ export function Mermaid({ code, title }: MermaidProps) {
   }
 
   return (
-    <div
-      aria-label={title}
-      className="diagram-scroll not-prose my-6 overflow-x-auto rounded-lg border border-gray-200 bg-white px-5 py-3 dark:border-gray-800 dark:bg-[#18181b] [&>svg]:mx-auto [&>svg]:block"
-      dangerouslySetInnerHTML={{ __html: renderedSvg }}
-      role="img"
-    />
+    <div className="relative not-prose my-6">
+      <div
+        aria-label={title}
+        className="diagram-scroll overflow-x-auto rounded-lg border border-gray-200 bg-white px-5 py-3 dark:border-gray-800 dark:bg-[#18181b] [&>svg]:mx-auto [&>svg]:block"
+        dangerouslySetInnerHTML={{ __html: renderedSvg }}
+        role="img"
+      />
+      {/* Edge fade cues that the diagram scrolls sideways on small screens */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-10 rounded-r-lg bg-[linear-gradient(to_left,#ffffff,transparent)] dark:bg-[linear-gradient(to_left,#18181b,transparent)] lg:hidden" />
+    </div>
   );
 }

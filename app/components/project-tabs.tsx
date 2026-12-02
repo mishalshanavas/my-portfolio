@@ -64,7 +64,7 @@ export default function ProjectTabs({
               tabIndex={activeTab === tab.id ? 0 : -1}
               onClick={() => setActiveTab(tab.id)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
-              className={`border-b-2 pb-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] ${
+              className={`inline-flex min-h-11 items-center border-b-2 pb-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] ${
                 activeTab === tab.id
                   ? "border-[color:var(--accent)] text-gray-900 dark:text-gray-100"
                   : "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
@@ -76,7 +76,7 @@ export default function ProjectTabs({
         </div>
         <Link
           href={active.href}
-          className="pb-2 text-xs font-normal text-gray-500 transition-colors duration-150 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+          className="inline-flex min-h-11 items-center px-1 pb-2 text-xs font-normal text-gray-500 transition-colors duration-150 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
         >
           View all →
         </Link>

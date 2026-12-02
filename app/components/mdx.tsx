@@ -78,8 +78,12 @@ function Table({ children, data, ...props }: TableProps) {
   ) : children;
 
   return (
-    <div className="not-prose my-6 w-full overflow-x-auto" data-table-wrapper="">
-      <table {...props}>{content}</table>
+    <div className="relative not-prose my-6 w-full">
+      <div className="w-full overflow-x-auto" data-table-wrapper="">
+        <table {...props}>{content}</table>
+      </div>
+      {/* Edge fade cues that the table scrolls sideways on small screens */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-[linear-gradient(to_left,var(--background),transparent)] lg:hidden" />
     </div>
   );
 }
@@ -137,18 +141,19 @@ async function PreBlock({ children }: React.HTMLAttributes<HTMLPreElement>) {
       className="not-prose my-6 overflow-hidden rounded-md border border-gray-200 bg-white text-gray-950 shadow-sm dark:border-gray-800 dark:bg-[#18181b] dark:text-gray-50"
       data-code-wrapper=""
     >
-      <div className="flex h-9 items-center justify-between border-b border-gray-200 bg-gray-50/80 px-3 dark:border-gray-800 dark:bg-[#202024]">
+      <div className="flex min-h-11 items-center justify-between border-b border-gray-200 bg-[rgba(249,250,251,0.8)] px-3 dark:border-gray-800 dark:bg-[#202024]">
         <span className="select-none font-mono text-[11px] font-medium text-gray-500 dark:text-gray-400">
           {language || "text"}
         </span>
         <CopyButton />
       </div>
-      <div className="overflow-x-auto bg-white dark:bg-[#18181b]">
+      <div className="relative">
+        <div className="overflow-x-auto bg-white dark:bg-[#18181b]">
         <pre className="m-0 border-0 bg-transparent px-3 py-3 text-[13px] leading-6 sm:px-4">
           <code className="block min-w-max font-mono">
             {highlighted.tokens.map((line, lineIndex) => (
               <React.Fragment key={lineIndex}>
-                <span className="block min-h-[1lh]">
+                <span className="block min-h-6">
                   {line.map((token, tokenIndex) => (
                     <span
                       data-shiki-token=""
@@ -166,6 +171,9 @@ async function PreBlock({ children }: React.HTMLAttributes<HTMLPreElement>) {
             ))}
           </code>
         </pre>
+        </div>
+        {/* Edge fade cues that the code scrolls sideways on small screens */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-[linear-gradient(to_left,#ffffff,transparent)] dark:bg-[linear-gradient(to_left,#18181b,transparent)] lg:hidden" />
       </div>
     </div>
   );
